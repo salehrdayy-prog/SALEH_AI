@@ -66,6 +66,8 @@ public class WakeWordService extends Service implements RecognitionListener {
         String action = intent == null ? ACTION_START : intent.getAction();
 
         if (ACTION_STOP.equals(action)) {
+            getSharedPreferences("saleh_ai", MODE_PRIVATE)
+                .edit().putBoolean("listener_enabled", false).apply();
             stopListener();
             return START_NOT_STICKY;
         }
@@ -73,7 +75,9 @@ public class WakeWordService extends Service implements RecognitionListener {
         if (ACTION_AUTHORIZED.equals(action)) {
             String mode = intent.getStringExtra(EXTRA_MODE);
             SharedPreferences prefs = getSharedPreferences("saleh_ai", MODE_PRIVATE);
-            prefs.edit().putBoolean("assistant_awake", "awake".equals(mode)).apply();
+            if (!"resume".equals(mode)) {
+                prefs.edit().putBoolean("assistant_awake", "awake".equals(mode)).apply();
+            }
             confirmationPending = false;
             worker.execute(this::startRecognition);
             return START_NOT_STICKY;
@@ -81,6 +85,8 @@ public class WakeWordService extends Service implements RecognitionListener {
 
         if (ACTION_START.equals(action)) {
             stopping = false;
+            getSharedPreferences("saleh_ai", MODE_PRIVATE)
+                .edit().putBoolean("listener_enabled", true).apply();
             try {
                 Notification notification = buildNotification(
                     "SALEH AI آماده‌سازی شنود فارسی",
@@ -225,9 +231,13 @@ public class WakeWordService extends Service implements RecognitionListener {
 
             if (!normalized.contains("صالح")) return;
 
+            boolean awake = getSharedPreferences("saleh_ai", MODE_PRIVATE)
+                .getBoolean("assistant_awake", false);
             String command = null;
-            if (normalized.contains("بیدار")) command = "wake";
-            else if (normalized.contains("بخواب") || normalized.contains("خواب")) command = "sleep";
+            if (!awake && normalized.contains("بیدار")) command = "wake";
+            else if (awake && (normalized.contains("بخواب") || normalized.contains("خواب"))) {
+                command = "sleep";
+            }
 
             if (command != null) requestConfirmation(command);
         } catch (Exception ignored) {
