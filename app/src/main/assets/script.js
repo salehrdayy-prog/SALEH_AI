@@ -3,12 +3,16 @@
 const statusTitle = document.getElementById("statusTitle");
 const statusText = document.getElementById("statusText");
 const statusPill = document.getElementById("statusPill");
+const listenerPill = document.getElementById("listenerPill");
 const message = document.getElementById("message");
+const listenerButton = document.getElementById("listenerButton");
+const stopListenerButton = document.getElementById("stopListenerButton");
 const voiceButton = document.getElementById("voiceButton");
 const wakeButton = document.getElementById("wakeButton");
 const sleepButton = document.getElementById("sleepButton");
 
-let assistantAwake = false;
+let assistantAwake = localStorage.getItem("assistantAwake") === "true";
+let listenerActive = localStorage.getItem("listenerActive") === "true";
 let biometricRequestInProgress = false;
 let voiceRequestInProgress = false;
 
@@ -28,6 +32,11 @@ function renderState() {
     wakeButton.disabled = false;
     sleepButton.disabled = true;
   }
+
+  listenerPill.textContent = listenerActive ? "● شنود دائمی فعال" : "شنود دائمی خاموش";
+  listenerPill.className = listenerActive ? "listener-pill on" : "listener-pill off";
+  listenerButton.disabled = listenerActive;
+  stopListenerButton.disabled = !listenerActive;
 }
 
 function setVoiceBusy(busy) {
@@ -89,8 +98,14 @@ function handleVoiceCommand(spokenText) {
 window.onBiometricResult = function(action, success, resultMessage) {
   biometricRequestInProgress = false;
 
-  if (success && action === "wake") assistantAwake = true;
-  if (success && action === "sleep") assistantAwake = false;
+  if (success && action === "wake") {
+    assistantAwake = true;
+    localStorage.setItem("assistantAwake", "true");
+  }
+  if (success && action === "sleep") {
+    assistantAwake = false;
+    localStorage.setItem("assistantAwake", "false");
+  }
 
   renderState();
   voiceButton.disabled = voiceRequestInProgress;
@@ -98,7 +113,18 @@ window.onBiometricResult = function(action, success, resultMessage) {
 };
 
 window.onVoiceStatus = function(statusMessage) {
-  message.textContent = statusMessage || "در حال دریافت فرمان صوتی...";
+  const text = statusMessage || "در حال دریافت فرمان صوتی...";
+  message.textContent = text;
+
+  if (text.includes("شنود آشکار فعال شد")) {
+    listenerActive = true;
+    localStorage.setItem("listenerActive", "true");
+    renderState();
+  } else if (text.includes("شنود متوقف شد")) {
+    listenerActive = false;
+    localStorage.setItem("listenerActive", "false");
+    renderState();
+  }
 };
 
 window.onVoiceResult = function(success, spokenText, resultMessage) {
@@ -111,6 +137,27 @@ window.onVoiceResult = function(success, spokenText, resultMessage) {
 
   handleVoiceCommand(spokenText);
 };
+
+listenerButton.addEventListener("click", function() {
+  if (!window.SalehAndroid ||
+      typeof window.SalehAndroid.startWakeListener !== "function") {
+    message.textContent = "شنود دائمی فقط در نسخه نصب‌شده اندروید در دسترس است.";
+    return;
+  }
+
+  message.textContent = "در حال فعال‌سازی سرویس و آماده‌سازی مدل فارسی...";
+  window.SalehAndroid.startWakeListener();
+});
+
+stopListenerButton.addEventListener("click", function() {
+  if (!window.SalehAndroid ||
+      typeof window.SalehAndroid.stopWakeListener !== "function") {
+    message.textContent = "توقف سرویس فقط در نسخه نصب‌شده اندروید در دسترس است.";
+    return;
+  }
+
+  window.SalehAndroid.stopWakeListener();
+});
 
 voiceButton.addEventListener("click", function() {
   if (voiceRequestInProgress || biometricRequestInProgress) return;
