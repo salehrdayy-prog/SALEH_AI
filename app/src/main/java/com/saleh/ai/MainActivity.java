@@ -3,6 +3,7 @@ package com.saleh.ai;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
@@ -21,17 +22,18 @@ import androidx.core.content.ContextCompat;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
-import java.util.Locale;
 import java.util.concurrent.Executor;
 
 public class MainActivity extends AppCompatActivity {
     private static final int REQUEST_AUDIO_PERMISSION = 7401;
+    private static final int REQUEST_NOTIFICATION_PERMISSION = 7402;
 
     private WebView webView;
     private BiometricPrompt biometricPrompt;
     private SpeechRecognizer speechRecognizer;
     private String pendingAction = "";
     private boolean waitingForAudioPermission = false;
+    private boolean waitingForNotificationPermission = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,13 +45,30 @@ public class MainActivity extends AppCompatActivity {
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setAllowFileAccess(true);
         webView.getSettings().setAllowContentAccess(false);
-        webView.getSettings().setDomStorageEnabled(false);
+        webView.getSettings().setDomStorageEnabled(true);
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new SalehAndroidBridge(), "SalehAndroid");
 
         setupBiometricPrompt();
         webView.loadUrl("file:///android_asset/index.html");
+        handleLaunchIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleLaunchIntent(intent);
+    }
+
+    private void handleLaunchIntent(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getStringExtra(WakeWordService.EXTRA_CONFIRM_ACTION);
+        if ("wake".equals(action) || "sleep".equals(action)) {
+            intent.removeExtra(WakeWordService.EXTRA_CONFIRM_ACTION);
+            requestBiometric(action);
+        }
     }
 
     private void setupBiometricPrompt() {
@@ -61,7 +80,17 @@ public class MainActivity extends AppCompatActivity {
                     super.onAuthenticationSucceeded(result);
                     String action = pendingAction;
                     pendingAction = "";
-                    sendBiometricResult(action, true, "احراز هویت با موفقیت انجام شد.");
+                    boolean awake = "wake".equals(action);
+                    getSharedPreferences("saleh_ai", MODE_PRIVATE)
+                        .edit().putBoolean("assistant_awake", awake).apply();
+
+                    Intent serviceIntent = new Intent(MainActivity.this, WakeWordService.class);
+                    serviceIntent.setAction(WakeWordService.ACTION_AUTHORIZED);
+                    serviceIntent.putExtra(
+                        WakeWordService.EXTRA_MODE, awake ? "awake" : "asleep"
+                    );
+                    startService(serviceIntent);
+                    sendBiometricResult(action, true, "اثر انگشت تأیید شد.");
                 }
 
                 @Override
@@ -69,7 +98,14 @@ public class MainActivity extends AppCompatActivity {
                     super.onAuthenticationError(errorCode, errString);
                     String action = pendingAction;
                     pendingAction = "";
+                    sendAuthorizationFailure();
                     sendBiometricResult(action, false, errString.toString());
+                }
+
+                @Override
+                public void onAuthenticationFailed() {
+                    super.onAuthenticationFailed();
+                    sendBiometricResult(pendingAction, false, "اثر انگشت شناسایی نشد؛ دوباره تلاش کن.");
                 }
             });
     }
@@ -99,6 +135,48 @@ public class MainActivity extends AppCompatActivity {
         biometricPrompt.authenticate(promptInfo);
     }
 
+    private void sendAuthorizationFailure() {
+        Intent serviceIntent = new Intent(this, WakeWordService.class);
+        serviceIntent.setAction(WakeWordService.ACTION_AUTHORIZED);
+        serviceIntent.putExtra(WakeWordService.EXTRA_MODE, "resume");
+        startService(serviceIntent);
+    }
+
+    private void startWakeListener() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            waitingForAudioPermission = true;
+            requestPermissions(
+                new String[]{Manifest.permission.RECORD_AUDIO},
+                REQUEST_AUDIO_PERMISSION
+            );
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT >= 33
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            waitingForNotificationPermission = true;
+            requestPermissions(
+                new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                REQUEST_NOTIFICATION_PERMISSION
+            );
+            return;
+        }
+
+        Intent serviceIntent = new Intent(this, WakeWordService.class);
+        serviceIntent.setAction(WakeWordService.ACTION_START);
+        ContextCompat.startForegroundService(this, serviceIntent);
+        sendVoiceStatus("شنود آشکار فعال شد؛ دریافت اولیه مدل فارسی ممکن است کمی زمان ببرد.");
+    }
+
+    private void stopWakeListener() {
+        Intent serviceIntent = new Intent(this, WakeWordService.class);
+        serviceIntent.setAction(WakeWordService.ACTION_STOP);
+        startService(serviceIntent);
+        sendVoiceStatus("شنود متوقف شد.");
+    }
+
     private void startVoiceRecognition() {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             sendVoiceResult(false, "", "سرویس تشخیص گفتار فارسی در این دستگاه در دسترس نیست.");
@@ -107,8 +185,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
-            waitingForAudioPermission = true;
-            sendVoiceStatus("برای استفاده از فرمان صوتی، اجازه میکروفون لازم است.");
+            waitingForAudioPermission = false;
             requestPermissions(
                 new String[]{Manifest.permission.RECORD_AUDIO},
                 REQUEST_AUDIO_PERMISSION
@@ -135,11 +212,8 @@ public class MainActivity extends AppCompatActivity {
                     sendVoiceStatus("صدایت دریافت شد...");
                 }
 
-                @Override
-                public void onRmsChanged(float rmsdB) { }
-
-                @Override
-                public void onBufferReceived(byte[] buffer) { }
+                @Override public void onRmsChanged(float rmsdB) { }
+                @Override public void onBufferReceived(byte[] buffer) { }
 
                 @Override
                 public void onEndOfSpeech() {
@@ -157,11 +231,8 @@ public class MainActivity extends AppCompatActivity {
                     ArrayList<String> matches = results == null
                         ? null
                         : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-
                     String spokenText = (matches == null || matches.isEmpty())
-                        ? ""
-                        : matches.get(0);
-
+                        ? "" : matches.get(0);
                     releaseSpeechRecognizer();
 
                     if (spokenText.trim().isEmpty()) {
@@ -171,11 +242,8 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
 
-                @Override
-                public void onPartialResults(Bundle partialResults) { }
-
-                @Override
-                public void onEvent(int eventType, Bundle params) { }
+                @Override public void onPartialResults(Bundle partialResults) { }
+                @Override public void onEvent(int eventType, Bundle params) { }
             });
 
             Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
@@ -183,10 +251,8 @@ public class MainActivity extends AppCompatActivity {
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fa-IR");
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "fa-IR");
-            intent.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false);
             intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
             intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
-
             speechRecognizer.startListening(intent);
         } catch (Exception exception) {
             releaseSpeechRecognizer();
@@ -221,9 +287,7 @@ public class MainActivity extends AppCompatActivity {
             try {
                 speechRecognizer.cancel();
                 speechRecognizer.destroy();
-            } catch (Exception ignored) {
-                // The recognizer may already have released its resources.
-            }
+            } catch (Exception ignored) { }
             speechRecognizer = null;
         }
     }
@@ -269,6 +333,16 @@ public class MainActivity extends AppCompatActivity {
         public void startVoiceRecognition() {
             runOnUiThread(() -> MainActivity.this.startVoiceRecognition());
         }
+
+        @JavascriptInterface
+        public void startWakeListener() {
+            runOnUiThread(() -> MainActivity.this.startWakeListener());
+        }
+
+        @JavascriptInterface
+        public void stopWakeListener() {
+            runOnUiThread(() -> MainActivity.this.stopWakeListener());
+        }
     }
 
     @Override
@@ -276,14 +350,26 @@ public class MainActivity extends AppCompatActivity {
                                            @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
-        if (requestCode == REQUEST_AUDIO_PERMISSION && waitingForAudioPermission) {
-            waitingForAudioPermission = false;
-
+        if (requestCode == REQUEST_AUDIO_PERMISSION) {
             if (grantResults.length > 0
                     && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                beginVoiceRecognition();
+                if (waitingForAudioPermission) {
+                    waitingForAudioPermission = false;
+                    startWakeListener();
+                } else {
+                    beginVoiceRecognition();
+                }
             } else {
-                sendVoiceResult(false, "", "مجوز میکروفون داده نشد؛ فرمان صوتی فعال نشد.");
+                waitingForAudioPermission = false;
+                sendVoiceResult(false, "", "مجوز میکروفون داده نشد.");
+            }
+        } else if (requestCode == REQUEST_NOTIFICATION_PERMISSION) {
+            waitingForNotificationPermission = false;
+            if (grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startWakeListener();
+            } else {
+                sendVoiceStatus("برای اعلان دائمی، مجوز اعلان لازم است؛ شنود شروع نشد.");
             }
         }
     }
@@ -291,13 +377,11 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         releaseSpeechRecognizer();
-
         if (webView != null) {
             webView.removeJavascriptInterface("SalehAndroid");
             webView.destroy();
             webView = null;
         }
-
         super.onDestroy();
     }
 }
