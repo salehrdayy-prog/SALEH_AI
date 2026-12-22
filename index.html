@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111f">
+  <meta name="description" content="SALEH AI؛ دستیار شخصی فارسی برای اندروید، ساخته‌شده توسط صالح محمد رضایی.">
+  <title>SALEH AI | دستیار شخصی فارسی</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: #101f32;
+      --panel2: #132941;
+      --text: #f3f7ff;
+      --muted: #a7b5c8;
+      --cyan: #50ddeb;
+      --gold: #efc879;
+      --line: rgba(151, 185, 220, .2);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 80% 0%, rgba(40, 111, 145, .25), transparent 42%),
+        radial-gradient(ellipse at 10% 35%, rgba(190, 146, 68, .10), transparent 35%),
+        var(--bg);
+      font-family: Tahoma, "Segoe UI", sans-serif;
+      line-height: 1.9;
+    }
+    a { color: inherit; }
+    .wrap { width: min(100% - 32px, 1040px); margin: auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .mark {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      border: 1px solid var(--gold); border-radius: 15px;
+      color: var(--gold); font-size: 27px; font-weight: 900;
+      box-shadow: 0 0 28px rgba(239, 200, 121, .12);
+    }
+    .brand-name { direction: ltr; font-size: 19px; font-weight: 800; letter-spacing: .12em; }
+    .brand-name span { color: var(--gold); }
+    .version {
+      padding: 5px 12px; border: 1px solid var(--line);
+      border-radius: 999px; color: var(--muted); font-size: 12px;
+    }
+    .hero { display: grid; grid-template-columns: 1.25fr .75fr; gap: 32px; align-items: center; padding: 70px 0 58px; }
+    .eyebrow { color: var(--cyan); font-size: 13px; font-weight: 700; }
+    h1 { margin: 10px 0 16px; font-size: clamp(34px, 6vw, 58px); line-height: 1.25; }
+    h1 span { color: var(--gold); direction: ltr; display: inline-block; }
+    .lead { max-width: 650px; color: var(--muted); font-size: 17px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 10px 20px; border-radius: 13px;
+      border: 1px solid var(--cyan); background: linear-gradient(110deg, #124052, #122b40);
+      text-decoration: none; font-weight: 700; transition: transform .2s, border-color .2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn.secondary { border-color: var(--line); background: rgba(255,255,255,.035); color: var(--muted); }
+    .device {
+      min-height: 290px; display: grid; place-items: center; position: relative;
+      border: 1px solid var(--line); border-radius: 30px;
+      background: linear-gradient(150deg, rgba(23, 54, 79, .9), rgba(10, 23, 39, .9));
+      overflow: hidden;
+    }
+    .device:before, .device:after {
+      content: ""; position: absolute; width: 210px; height: 210px; border-radius: 50%;
+      border: 1px solid rgba(80, 221, 235, .18);
+    }
+    .device:after { width: 270px; height: 270px; border-color: rgba(239, 200, 121, .15); }
+    .orb {
+      z-index: 1; width: 132px; height: 132px; display: grid; place-items: center;
+      border-radius: 50%; border: 1px solid rgba(80, 221, 235, .7);
+      background: radial-gradient(circle, #1b5368, #10243b 70%);
+      color: var(--cyan); font-size: 38px; font-weight: 900; letter-spacing: .08em;
+      box-shadow: 0 0 55px rgba(80, 221, 235, .2), inset 0 0 30px rgba(80, 221, 235, .12);
+    }
+    section { padding: 24px 0 38px; }
+    .section-title { margin: 0 0 18px; font-size: 25px; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card {
+      padding: 20px; border: 1px solid var(--line); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(19, 41, 65, .88), rgba(12, 27, 45, .88));
+    }
+    .card h3 { margin: 0 0 8px; color: var(--gold); font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .status {
+      display: flex; align-items: flex-start; gap: 12px; padding: 18px;
+      border: 1px solid rgba(239, 200, 121, .38); border-radius: 18px;
+      background: rgba(239, 200, 121, .06);
+    }
+    .status-dot { flex: 0 0 10px; height: 10px; margin-top: 9px; border-radius: 50%; background: var(--gold); }
+    .status strong { color: var(--gold); }
+    .status p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .links { display: flex; flex-wrap: wrap; gap: 18px; color: var(--cyan); font-size: 14px; }
+    footer { margin-top: 24px; padding: 22px 0 30px; border-top: 1px solid var(--line); color: #8192a9; font-size: 12px; text-align: center; }
+    @media (max-width: 720px) {
+      .hero { grid-template-columns: 1fr; padding: 48px 0 35px; }
+      .device { min-height: 220px; }
+      .cards { grid-template-columns: 1fr; }
+      header { padding: 16px 0; }
+      .brand-name { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#" aria-label="صفحه اصلی SALEH AI">
+        <span class="mark">S</span>
+        <span class="brand-name">SALEH <span>AI</span></span>
+      </a>
+      <span class="version">نسخه ۰.۱.۰</span>
+    </header>
+
+    <main>
+      <div class="hero">
+        <div>
+          <div class="eyebrow">دستیار شخصی هوشمند اندروید</div>
+          <h1>یک قدم به دستیار شخصی خودت <span>نزدیک‌تر</span></h1>
+          <p class="lead">
+            SALEH AI پروژه‌ای برای ساخت یک دستیار فارسی در اندروید است؛
+            با رابط کاربری وب‌محور و قابلیت‌های سیستمی مبتنی بر Java.
+          </p>
+          <div class="actions">
+            <a class="btn" href="https://github.com/salehrdayy-prog/SALEH_AI/actions/runs/51046610144">مشاهده و دریافت APK</a>
+            <a class="btn secondary" href="https://github.com/salehrdayy-prog/SALEH_AI">مشاهده کد منبع</a>
+          </div>
+        </div>
+        <div class="device" aria-label="نماد گرافیکی SALEH AI">
+          <div class="orb">AI</div>
+        </div>
+      </div>
+
+      <section>
+        <h2 class="section-title">در نسخه فعلی چه چیزی آماده است؟</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>رابط فارسی</h3>
+            <p>صفحه اصلی برنامه با HTML، CSS و JavaScript طراحی شده است.</p>
+          </article>
+          <article class="card">
+            <h3>احراز هویت بیومتریک</h3>
+            <p>درخواست تأیید هویت از AndroidX Biometric انجام می‌شود؛ اثر انگشت در برنامه ذخیره نمی‌شود.</p>
+          </article>
+          <article class="card">
+            <h3>ساخت خودکار APK</h3>
+            <p>GitHub Actions نسخه آزمایشی اندروید را می‌سازد و فایل APK را به‌صورت Artifact منتشر می‌کند.</p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">وضعیت توسعه</h2>
+        <div class="status">
+          <span class="status-dot"></span>
+          <div>
+            <strong>نسخه پایه ۰.۱.۰</strong>
+            <p>
+              رابط کاربری و تأیید اثر انگشت آماده است. تشخیص عبارت بیدارباش،
+              فرمان‌های صوتی و سرویس میکروفون هنوز پیاده‌سازی نشده‌اند؛
+              بنابراین این نسخه شنود صوتی انجام نمی‌دهد.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">درباره پروژه</h2>
+        <p class="lead">SALEH AI با هدف توسعه یک دستیار فارسی و رعایت حریم خصوصی ساخته می‌شود. قابلیت‌های آینده فقط با مجوزهای آشکار اندروید و کنترل در اختیار کاربر اضافه خواهند شد.</p>
+        <div class="links">
+          <a href="https://github.com/salehrdayy-prog/SALEH_AI">مخزن GitHub</a>
+          <a href="https://github.com/salehrdayy-prog/SALEH_AI/actions">گزارش ساخت‌ها</a>
+          <a href="https://github.com/salehrdayy-prog">سازنده پروژه</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>ساخته‌شده توسط صالح محمد رضایی · SALEH AI · 2026</footer>
+  </div>
+</body>
+</html>
