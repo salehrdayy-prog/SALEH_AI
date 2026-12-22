@@ -26,6 +26,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
         setContentView(webView);
+
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setAllowFileAccess(true);
         webView.getSettings().setAllowContentAccess(false);
@@ -33,6 +34,7 @@ public class MainActivity extends AppCompatActivity {
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new SalehAndroidBridge(), "SalehAndroid");
+
         setupBiometricPrompt();
         webView.loadUrl("file:///android_asset/index.html");
     }
@@ -50,12 +52,6 @@ public class MainActivity extends AppCompatActivity {
                 }
 
                 @Override
-                public void onAuthenticationFailed() {
-                    super.onAuthenticationFailed();
-                    sendResult(pendingAction, false, "اثر انگشت شناسایی نشد؛ دوباره تلاش کن.");
-                }
-
-                @Override
                 public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
                     super.onAuthenticationError(errorCode, errString);
                     String action = pendingAction;
@@ -70,12 +66,14 @@ public class MainActivity extends AppCompatActivity {
             sendResult(action, false, "فرمان نامعتبر است.");
             return;
         }
+
         int authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG;
         if (BiometricManager.from(this).canAuthenticate(authenticators)
                 != BiometricManager.BIOMETRIC_SUCCESS) {
             sendResult(action, false, "اثر انگشت قوی در دستگاه در دسترس یا ثبت‌شده نیست.");
             return;
         }
+
         pendingAction = action;
         BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
             .setTitle("تأیید هویت برای SALEH AI")
@@ -84,6 +82,7 @@ public class MainActivity extends AppCompatActivity {
             .setNegativeButtonText("انصراف")
             .setAllowedAuthenticators(authenticators)
             .build();
+
         biometricPrompt.authenticate(promptInfo);
     }
 
