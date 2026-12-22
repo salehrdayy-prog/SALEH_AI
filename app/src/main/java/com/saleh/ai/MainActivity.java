@@ -34,6 +34,8 @@ public class MainActivity extends AppCompatActivity {
     private String pendingAction = "";
     private boolean waitingForAudioPermission = false;
     private boolean waitingForNotificationPermission = false;
+    private boolean pageLoaded = false;
+    private String pendingLaunchConfirmation = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,7 +48,20 @@ public class MainActivity extends AppCompatActivity {
         webView.getSettings().setAllowFileAccess(true);
         webView.getSettings().setAllowContentAccess(false);
         webView.getSettings().setDomStorageEnabled(true);
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pageLoaded = true;
+                if (!pendingLaunchConfirmation.isEmpty()) {
+                    String action = pendingLaunchConfirmation;
+                    pendingLaunchConfirmation = "";
+                    requestBiometric(action);
+                }
+                boolean active = getSharedPreferences("saleh_ai", MODE_PRIVATE)
+                    .getBoolean("listener_enabled", false);
+                sendVoiceStatus(active ? "شنود دائمی فعال است." : "شنود متوقف است.");
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new SalehAndroidBridge(), "SalehAndroid");
 
@@ -67,7 +82,8 @@ public class MainActivity extends AppCompatActivity {
         String action = intent.getStringExtra(WakeWordService.EXTRA_CONFIRM_ACTION);
         if ("wake".equals(action) || "sleep".equals(action)) {
             intent.removeExtra(WakeWordService.EXTRA_CONFIRM_ACTION);
-            requestBiometric(action);
+            if (pageLoaded) requestBiometric(action);
+            else pendingLaunchConfirmation = action;
         }
     }
 
@@ -84,12 +100,16 @@ public class MainActivity extends AppCompatActivity {
                     getSharedPreferences("saleh_ai", MODE_PRIVATE)
                         .edit().putBoolean("assistant_awake", awake).apply();
 
-                    Intent serviceIntent = new Intent(MainActivity.this, WakeWordService.class);
-                    serviceIntent.setAction(WakeWordService.ACTION_AUTHORIZED);
-                    serviceIntent.putExtra(
-                        WakeWordService.EXTRA_MODE, awake ? "awake" : "asleep"
-                    );
-                    startService(serviceIntent);
+                    boolean listenerEnabled = getSharedPreferences("saleh_ai", MODE_PRIVATE)
+                        .getBoolean("listener_enabled", false);
+                    if (listenerEnabled) {
+                        Intent serviceIntent = new Intent(MainActivity.this, WakeWordService.class);
+                        serviceIntent.setAction(WakeWordService.ACTION_AUTHORIZED);
+                        serviceIntent.putExtra(
+                            WakeWordService.EXTRA_MODE, awake ? "awake" : "asleep"
+                        );
+                        startService(serviceIntent);
+                    }
                     sendBiometricResult(action, true, "اثر انگشت تأیید شد.");
                 }
 
@@ -136,10 +156,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void sendAuthorizationFailure() {
-        Intent serviceIntent = new Intent(this, WakeWordService.class);
-        serviceIntent.setAction(WakeWordService.ACTION_AUTHORIZED);
-        serviceIntent.putExtra(WakeWordService.EXTRA_MODE, "resume");
-        startService(serviceIntent);
+        boolean listenerEnabled = getSharedPreferences("saleh_ai", MODE_PRIVATE)
+            .getBoolean("listener_enabled", false);
+        if (listenerEnabled) {
+            Intent serviceIntent = new Intent(this, WakeWordService.class);
+            serviceIntent.setAction(WakeWordService.ACTION_AUTHORIZED);
+            serviceIntent.putExtra(WakeWordService.EXTRA_MODE, "resume");
+            startService(serviceIntent);
+        }
     }
 
     private void startWakeListener() {
@@ -371,6 +395,16 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 sendVoiceStatus("برای اعلان دائمی، مجوز اعلان لازم است؛ شنود شروع نشد.");
             }
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null && pageLoaded) {
+            boolean active = getSharedPreferences("saleh_ai", MODE_PRIVATE)
+                .getBoolean("listener_enabled", false);
+            sendVoiceStatus(active ? "شنود دائمی فعال است." : "شنود متوقف است.");
         }
     }
 
