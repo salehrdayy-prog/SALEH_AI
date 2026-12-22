@@ -13,14 +13,20 @@
       <div class="brand-mark">S</div>
       <div><p class="eyebrow">دستیار شخصی هوشمند</p><h1>SALEH <span>AI</span></h1></div>
     </header>
+
     <section class="hero">
       <div class="orb"><span>AI</span></div>
       <p class="eyebrow">وضعیت دستیار</p>
       <h2 id="statusTitle">دستیار خواب است</h2>
-      <p id="statusText" class="muted">برای فعال‌سازی، دکمه بیدارباش را بزن و اثر انگشت را تأیید کن.</p>
+      <p id="statusText" class="muted">برای فعال‌سازی، فرمان را بگو یا دکمه بیدارباش را بزن.</p>
       <div id="statusPill" class="status-pill asleep">● خواب</div>
     </section>
+
     <section class="actions">
+      <button id="voiceButton" class="action voice" type="button">
+        <span class="button-icon">🎙</span>
+        <span><strong>فرمان صوتی</strong><small>برای یک‌بار شنیدن، لمس کن</small></span>
+      </button>
       <button id="wakeButton" class="action primary" type="button">
         <span class="button-icon">◉</span>
         <span><strong>صالح، بیدار شو</strong><small>فعال‌سازی پس از تأیید اثر انگشت</small></span>
@@ -30,12 +36,13 @@
         <span><strong>صالح، بخواب</strong><small>غیرفعال‌سازی پس از تأیید اثر انگشت</small></span>
       </button>
     </section>
+
     <p id="message" class="message" role="status" aria-live="polite">آماده‌ام.</p>
     <section class="notice">
-      <strong>نکته امنیتی نسخه ۰.۱</strong>
-      <p>این نسخه فقط رابط کاربری و تأیید اثر انگشت را دارد. هنوز صدای محیط را گوش نمی‌دهد و هیچ فرمان صوتی یا سرویس پس‌زمینه‌ای فعال نیست.</p>
+      <strong>حریم خصوصی میکروفون</strong>
+      <p>میکروفون فقط پس از لمس دکمه فرمان صوتی و تأیید مجوز اندروید برای یک نوبت تشخیص گفتار استفاده می‌شود. شنود دائمی یا مخفی در این نسخه وجود ندارد.</p>
     </section>
-    <footer>ساخته‌شده برای صالح محمد رضایی</footer>
+    <footer>ساخته‌شده برای صالح محمد رضایی · نسخه ۰.۲.۰ آزمایشی</footer>
   </main>
   <script src="script.js"></script>
 </body>
