@@ -20,12 +20,21 @@
       <h2 id="statusTitle">دستیار خواب است</h2>
       <p id="statusText" class="muted">برای فعال‌سازی، فرمان را بگو یا دکمه بیدارباش را بزن.</p>
       <div id="statusPill" class="status-pill asleep">● خواب</div>
+      <div id="listenerPill" class="listener-pill off">شنود دائمی خاموش</div>
     </section>
 
     <section class="actions">
+      <button id="listenerButton" class="action listener" type="button">
+        <span class="button-icon">◉</span>
+        <span><strong>فعال‌کردن شنود دائمی</strong><small>تشخیص آفلاین عبارت بیدارباش حتی با صفحه خاموش</small></span>
+      </button>
+      <button id="stopListenerButton" class="action stop" type="button" disabled>
+        <span class="button-icon">■</span>
+        <span><strong>توقف شنود</strong><small>میکروفون و سرویس پس‌زمینه متوقف می‌شوند</small></span>
+      </button>
       <button id="voiceButton" class="action voice" type="button">
         <span class="button-icon">🎙</span>
-        <span><strong>فرمان صوتی</strong><small>برای یک‌بار شنیدن، لمس کن</small></span>
+        <span><strong>فرمان صوتی یک‌باره</strong><small>برای یک نوبت تشخیص، لمس کن</small></span>
       </button>
       <button id="wakeButton" class="action primary" type="button">
         <span class="button-icon">◉</span>
@@ -38,11 +47,13 @@
     </section>
 
     <p id="message" class="message" role="status" aria-live="polite">آماده‌ام.</p>
+
     <section class="notice">
       <strong>حریم خصوصی میکروفون</strong>
-      <p>میکروفون فقط پس از لمس دکمه فرمان صوتی و تأیید مجوز اندروید برای یک نوبت تشخیص گفتار استفاده می‌شود. شنود دائمی یا مخفی در این نسخه وجود ندارد.</p>
+      <p>شنود دائمی فقط پس از لمس دکمه فعال‌سازی و اعطای مجوز اندروید شروع می‌شود. تشخیص عبارت‌ها با مدل فارسی روی گوشی انجام می‌شود. اعلان دائمی نشان می‌دهد که میکروفون فعال است و دکمه توقف همیشه در اعلان وجود دارد.</p>
+      <p>پس از خاموش و روشن‌شدن گوشی، برای شروع دوباره باید برنامه را باز و شنود را فعال کنی. توقف اجباری برنامه یا محدودیت باتری سازنده ممکن است شنود را قطع کند.</p>
     </section>
-    <footer>ساخته‌شده برای صالح محمد رضایی · نسخه ۰.۲.۰ آزمایشی</footer>
+    <footer>ساخته‌شده برای صالح محمد رضایی · نسخه ۰.۳.۰ آزمایشی</footer>
   </main>
   <script src="script.js"></script>
 </body>
