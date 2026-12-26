@@ -196,7 +196,7 @@ async function sendChatMessage(rawText) {
         "Content-Type": "application/json",
         "Authorization": "Bearer " + appToken
       },
-      body: JSON.stringify({ messages: conversation }),
+      body: JSON.stringify({ messages: conversation, memories: typeof window.salehGetMemories === "function" ? window.salehGetMemories() : [] }),
       signal: controller.signal
     });
     const data = await response.json().catch(() => ({}));
