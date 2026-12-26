@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
@@ -31,6 +32,8 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private BiometricPrompt biometricPrompt;
     private SpeechRecognizer speechRecognizer;
+    private TextToSpeech textToSpeech;
+    private boolean textToSpeechReady = false;
     private String pendingAction = "";
     private boolean waitingForAudioPermission = false;
     private boolean waitingForNotificationPermission = false;
@@ -66,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
         webView.addJavascriptInterface(new SalehAndroidBridge(), "SalehAndroid");
 
         setupBiometricPrompt();
+        initializeTextToSpeech();
         webView.loadUrl("file:///android_asset/index.html");
         handleLaunchIntent(getIntent());
     }
@@ -347,10 +351,54 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+
+    private void initializeTextToSpeech() {
+        textToSpeech = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS && textToSpeech != null) {
+                int languageStatus = textToSpeech.setLanguage(new java.util.Locale("fa", "IR"));
+                textToSpeechReady = languageStatus != TextToSpeech.LANG_MISSING_DATA
+                    && languageStatus != TextToSpeech.LANG_NOT_SUPPORTED;
+            } else {
+                textToSpeechReady = false;
+            }
+        });
+    }
+
+    private void speakAssistantResponse(String text) {
+        if (text == null || text.trim().isEmpty()) return;
+        String safeText = text.trim();
+        if (safeText.length() > 2500) safeText = safeText.substring(0, 2500);
+        final String responseText = safeText;
+        runOnUiThread(() -> {
+            if (textToSpeechReady && textToSpeech != null) {
+                textToSpeech.stop();
+                textToSpeech.speak(responseText, TextToSpeech.QUEUE_FLUSH, null, "saleh-ai-answer");
+            } else {
+                sendVoiceStatus("موتور گفتار فارسی در دستگاه آماده نیست؛ پاسخ به‌صورت متنی نمایش داده شد.");
+            }
+        });
+    }
+
+    private void stopAssistantSpeech() {
+        if (textToSpeech != null) {
+            textToSpeech.stop();
+        }
+    }
+
     private class SalehAndroidBridge {
         @JavascriptInterface
         public void requestBiometric(String action) {
             runOnUiThread(() -> MainActivity.this.requestBiometric(action));
+        }
+
+        @JavascriptInterface
+        public void speakText(String text) {
+            runOnUiThread(() -> MainActivity.this.speakAssistantResponse(text));
+        }
+
+        @JavascriptInterface
+        public void stopSpeaking() {
+            runOnUiThread(() -> MainActivity.this.stopAssistantSpeech());
         }
 
         @JavascriptInterface
@@ -411,6 +459,11 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         releaseSpeechRecognizer();
+        if (textToSpeech != null) {
+            textToSpeech.stop();
+            textToSpeech.shutdown();
+            textToSpeech = null;
+        }
         if (webView != null) {
             webView.removeJavascriptInterface("SalehAndroid");
             webView.destroy();
