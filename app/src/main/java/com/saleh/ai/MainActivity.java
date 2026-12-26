@@ -47,6 +47,9 @@ public class MainActivity extends AppCompatActivity {
         webView = new WebView(this);
         setContentView(webView);
 
+        getSharedPreferences("saleh_ai", MODE_PRIVATE)
+            .edit().putBoolean("assistant_awake", false).apply();
+
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setAllowFileAccess(true);
         webView.getSettings().setAllowContentAccess(false);
@@ -63,6 +66,7 @@ public class MainActivity extends AppCompatActivity {
                 boolean active = getSharedPreferences("saleh_ai", MODE_PRIVATE)
                     .getBoolean("listener_enabled", false);
                 sendVoiceStatus(active ? "شنود دائمی فعال است." : "شنود متوقف است.");
+                sendAssistantState(false);
             }
         });
         webView.setWebChromeClient(new WebChromeClient());
@@ -335,6 +339,14 @@ public class MainActivity extends AppCompatActivity {
         if (webView == null) return;
         String safeMessage = JSONObject.quote(message == null ? "" : message);
         String script = "window.onVoiceStatus && window.onVoiceStatus(" + safeMessage + ");";
+        runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript(script, null);
+        });
+    }
+
+    private void sendAssistantState(boolean awake) {
+        if (webView == null) return;
+        String script = "window.onAssistantState && window.onAssistantState(" + awake + ");";
         runOnUiThread(() -> {
             if (webView != null) webView.evaluateJavascript(script, null);
         });
