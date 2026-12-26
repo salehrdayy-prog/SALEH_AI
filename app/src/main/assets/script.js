@@ -27,7 +27,7 @@ let biometricRequestInProgress = false;
 let voiceRequestInProgress = false;
 let chatRequestInProgress = false;
 let apiBaseUrl = "";
-let appToken = sessionStorage.getItem("salehAiAppToken") || "";
+let appToken = localStorage.getItem("salehAiAppToken") || "";
 const conversation = [];
 
 function renderState() {
@@ -97,7 +97,7 @@ function saveServerUrl() {
   }
   if (apiBaseUrl !== normalized) {
     appToken = "";
-    sessionStorage.removeItem("salehAiAppToken");
+    localStorage.removeItem("salehAiAppToken");
     setChatConnection(false, "نیازمند اتصال امن");
   }
   apiBaseUrl = normalized;
@@ -129,13 +129,13 @@ async function connectToServer() {
       throw new Error(data.error || "اتصال امن برقرار نشد.");
     }
     appToken = data.token;
-    sessionStorage.setItem("salehAiAppToken", appToken);
+    localStorage.setItem("salehAiAppToken", appToken);
     pairingCodeInput.value = "";
     setChatConnection(true, "اتصال امن برقرار است");
     message.textContent = "اتصال امن برقرار شد. اکنون می‌توانی سؤال بپرسی.";
   } catch (error) {
     appToken = "";
-    sessionStorage.removeItem("salehAiAppToken");
+    localStorage.removeItem("salehAiAppToken");
     setChatConnection(false, "اتصال برقرار نیست");
     message.textContent = error.message || "خطا در اتصال امن.";
   } finally {
@@ -202,7 +202,7 @@ async function sendChatMessage(rawText) {
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) {
       appToken = "";
-      sessionStorage.removeItem("salehAiAppToken");
+      localStorage.removeItem("salehAiAppToken");
       setChatConnection(false, "نیازمند اتصال مجدد");
     }
     if (!response.ok) {
