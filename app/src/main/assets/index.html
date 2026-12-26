@@ -80,6 +80,18 @@
           <button id="stopSpeechButton" class="small-button" type="button">قطع صدا</button>
         </div>
       </form>
+
+      <section class="memory-panel" aria-labelledby="memoryTitle">
+        <div class="section-heading"><div><p class="eyebrow">حافظه روی گوشی</p><h2 id="memoryTitle">حافظه هوشمند من</h2></div><span class="connection-badge on">محلی</span></div>
+        <p class="field-help">فقط نکته‌هایی را ذخیره کن که خودت انتخاب می‌کنی. این اطلاعات در حافظه همین برنامه روی گوشی می‌مانند و هنگام گفتگو برای پاسخ بهتر به سرور فرستاده می‌شوند.</p>
+        <label class="field-label" for="memoryInput">نکته‌ای برای یادآوری</label>
+        <textarea id="memoryInput" rows="2" maxlength="300" placeholder="مثلاً: نام دستیار من SALEH AI است."></textarea>
+        <button id="saveMemoryButton" class="small-button memory-save" type="button">ذخیره در حافظه</button>
+        <div id="memoryList" class="memory-list"><p class="chat-empty">هنوز نکته‌ای ذخیره نشده است.</p></div>
+        <button id="clearMemoryButton" class="small-button memory-clear" type="button">پاک‌کردن همه حافظه</button>
+        <p class="privacy-note">اطلاعات حساس، رمزها، کلیدهای API، نشانی دقیق و اطلاعات دیگران را ذخیره نکن. پاک‌کردن داده‌های برنامه نیز ممکن است این حافظه را حذف کند.</p>
+      </section>
+
       <p class="privacy-note">برای پاسخ‌گویی آنلاین، متن پیام‌ها و بخش کوتاهی از گفتگو به سرور و ارائه‌دهنده هوش مصنوعی ارسال می‌شود. رمزها و اطلاعات خصوصی را وارد نکن. گفتگو در این نسخه روی سرور ذخیره نمی‌شود؛ تاریخچه موقت فقط تا بسته‌شدن برنامه در حافظه صفحه می‌ماند.</p>
     </section>
 
@@ -92,6 +104,7 @@
     </section>
     <footer>ساخته‌شده برای صالح محمد رضایی · نسخه ۰.۴.۰ آزمایشی</footer>
   </main>
+  <script src="memory.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
