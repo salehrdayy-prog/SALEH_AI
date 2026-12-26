@@ -12,6 +12,8 @@ const wakeButton = document.getElementById("wakeButton");
 const sleepButton = document.getElementById("sleepButton");
 const serverUrlInput = document.getElementById("serverUrl");
 const saveServerButton = document.getElementById("saveServerButton");
+const pairingCodeInput = document.getElementById("pairingCode");
+const connectButton = document.getElementById("connectButton");
 const chatConnection = document.getElementById("chatConnection");
 const chatMessages = document.getElementById("chatMessages");
 const chatForm = document.getElementById("chatForm");
@@ -19,12 +21,13 @@ const chatInput = document.getElementById("chatInput");
 const sendButton = document.getElementById("sendButton");
 const stopSpeechButton = document.getElementById("stopSpeechButton");
 
-let assistantAwake = localStorage.getItem("assistantAwake") === "true";
+let assistantAwake = false;
 let listenerActive = localStorage.getItem("listenerActive") === "true";
 let biometricRequestInProgress = false;
 let voiceRequestInProgress = false;
 let chatRequestInProgress = false;
 let apiBaseUrl = "";
+let appToken = sessionStorage.getItem("salehAiAppToken") || "";
 const conversation = [];
 
 function renderState() {
@@ -92,10 +95,52 @@ function saveServerUrl() {
     message.textContent = "نشانی سرور پاک شد.";
     return;
   }
+  if (apiBaseUrl !== normalized) {
+    appToken = "";
+    sessionStorage.removeItem("salehAiAppToken");
+    setChatConnection(false, "نیازمند اتصال امن");
+  }
   apiBaseUrl = normalized;
   localStorage.setItem("salehAiServerUrl", apiBaseUrl);
-  setChatConnection(true, "نشانی ذخیره شد");
-  message.textContent = "نشانی سرور ذخیره شد. برای بررسی اتصال، یک پیام بفرست.";
+  message.textContent = "نشانی سرور ذخیره شد. اکنون کد اتصال خصوصی را وارد کن.";
+}
+
+async function connectToServer() {
+  if (!apiBaseUrl) {
+    message.textContent = "ابتدا نشانی سرور را ذخیره کن.";
+    return;
+  }
+  const code = pairingCodeInput.value.trim();
+  if (!code) {
+    message.textContent = "کد اتصال خصوصی را وارد کن.";
+    pairingCodeInput.focus();
+    return;
+  }
+  connectButton.disabled = true;
+  message.textContent = "در حال برقراری اتصال امن...";
+  try {
+    const response = await fetch(apiBaseUrl + "/api/pair", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || typeof data.token !== "string") {
+      throw new Error(data.error || "اتصال امن برقرار نشد.");
+    }
+    appToken = data.token;
+    sessionStorage.setItem("salehAiAppToken", appToken);
+    pairingCodeInput.value = "";
+    setChatConnection(true, "اتصال امن برقرار است");
+    message.textContent = "اتصال امن برقرار شد. اکنون می‌توانی سؤال بپرسی.";
+  } catch (error) {
+    appToken = "";
+    sessionStorage.removeItem("salehAiAppToken");
+    setChatConnection(false, "اتصال برقرار نیست");
+    message.textContent = error.message || "خطا در اتصال امن.";
+  } finally {
+    connectButton.disabled = false;
+  }
 }
 
 function addChatMessage(role, text) {
@@ -126,6 +171,11 @@ async function sendChatMessage(rawText) {
     serverUrlInput.focus();
     return;
   }
+  if (!appToken) {
+    message.textContent = "ابتدا با کد اتصال خصوصی، اتصال امن را برقرار کن.";
+    pairingCodeInput.focus();
+    return;
+  }
 
   addChatMessage("user", text);
   conversation.push({ role: "user", content: text });
@@ -142,11 +192,19 @@ async function sendChatMessage(rawText) {
   try {
     const response = await fetch(apiBaseUrl + "/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + appToken
+      },
       body: JSON.stringify({ messages: conversation }),
       signal: controller.signal
     });
     const data = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      appToken = "";
+      sessionStorage.removeItem("salehAiAppToken");
+      setChatConnection(false, "نیازمند اتصال مجدد");
+    }
     if (!response.ok) {
       throw new Error(data.error || "ارتباط با سرور ناموفق بود.");
     }
@@ -225,16 +283,19 @@ function handleVoiceCommand(spokenText) {
   message.textContent = "برای پرسیدن سؤال، ابتدا بگو «صالح، بیدار شو» و اثر انگشت را تأیید کن.";
 }
 
+window.onAssistantState = function(isAwake) {
+  assistantAwake = Boolean(isAwake);
+  renderState();
+};
+
 window.onBiometricResult = function(action, success, resultMessage) {
   biometricRequestInProgress = false;
 
   if (success && action === "wake") {
     assistantAwake = true;
-    localStorage.setItem("assistantAwake", "true");
   }
   if (success && action === "sleep") {
     assistantAwake = false;
-    localStorage.setItem("assistantAwake", "false");
     if (window.SalehAndroid && typeof window.SalehAndroid.stopSpeaking === "function") {
       window.SalehAndroid.stopSpeaking();
     }
@@ -308,6 +369,7 @@ sleepButton.addEventListener("click", function() {
 });
 
 saveServerButton.addEventListener("click", saveServerUrl);
+connectButton.addEventListener("click", connectToServer);
 
 chatForm.addEventListener("submit", function(event) {
   event.preventDefault();
