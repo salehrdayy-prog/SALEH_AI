@@ -59,3 +59,14 @@ footer { margin-top:24px; text-align:center; color:#71839a; font-size:11px; }
 .send-button { flex:1; padding:12px; color:#071321; border:0; border-radius:12px; background:linear-gradient(100deg,#43d9e8,#f2c879); font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
 .send-button:disabled { opacity:.4; cursor:not-allowed; }
 .privacy-note { margin:12px 0 0; }
+
+
+/* User-controlled local memory */
+.memory-panel { margin-top:16px; padding:16px; border:1px solid #43d9e855; border-radius:18px; background:#0b1b2b; }
+.memory-panel textarea { display:block; width:100%; min-height:58px; padding:12px; color:var(--text); border:1px solid var(--line); border-radius:12px; background:#071321; font:inherit; font-size:12px; line-height:1.8; resize:vertical; }
+.memory-save { margin-top:8px; width:100%; }
+.memory-clear { margin-top:10px; color:#ffb1b1; border-color:#ffaaaa55; }
+.memory-list { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+.memory-item { display:flex; align-items:flex-start; gap:8px; padding:10px; border:1px solid #ffffff16; border-radius:12px; background:#ffffff08; }
+.memory-item p { flex:1; margin:0; color:var(--text); font-size:12px; line-height:1.8; overflow-wrap:anywhere; }
+.memory-item button { flex:0 0 auto; padding:6px 9px; color:#ffb1b1; border:1px solid #ffaaaa55; border-radius:9px; background:transparent; font:inherit; font-size:10px; }
