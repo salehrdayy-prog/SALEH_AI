@@ -9,5 +9,9 @@ services:
     envVars:
       - key: OPENAI_API_KEY
         sync: false
+      - key: PAIRING_CODE
+        sync: false
+      - key: APP_TOKEN_SECRET
+        sync: false
       - key: OPENAI_MODEL
         value: gpt-6-luna
