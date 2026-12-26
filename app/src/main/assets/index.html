@@ -62,6 +62,13 @@
       </div>
       <p class="field-help">این نشانی را پس از راه‌اندازی سرور وارد کن. فقط نشانی HTTPS معتبر پذیرفته می‌شود.</p>
 
+      <label class="field-label" for="pairingCode">کد اتصال خصوصی</label>
+      <div class="server-row">
+        <input id="pairingCode" type="password" maxlength="256" placeholder="کد اتصال را از مدیر سرور بگیر" autocomplete="off">
+        <button id="connectButton" class="small-button" type="button">اتصال امن</button>
+      </div>
+      <p class="field-help">برای جلوگیری از استفاده غیرمجاز، قبل از ارسال سؤال باید این برنامه با کد خصوصی سرور جفت شود.</p>
+
       <div id="chatMessages" class="chat-messages" aria-live="polite">
         <div class="chat-empty">بعد از تأیید اثر انگشت، می‌توانی سؤال متنی یا صوتی بپرسی.</div>
       </div>
