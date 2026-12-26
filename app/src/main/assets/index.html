@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#08111f">
   <title>SALEH AI</title>
   <link rel="stylesheet" href="style.css">
@@ -12,76 +12,73 @@
     <header class="top">
       <div class="brand-mark">S</div>
       <div><p class="eyebrow">دستیار شخصی هوشمند</p><h1>SALEH <span>AI</span></h1></div>
+      <span class="top-version">۰.۴.۰</span>
     </header>
 
-    <section class="hero">
-      <div class="orb"><span>AI</span></div>
-      <p class="eyebrow">وضعیت دستیار</p>
-      <h2 id="statusTitle">دستیار خواب است</h2>
-      <p id="statusText" class="muted">برای فعال‌سازی، فرمان را بگو یا دکمه بیدارباش را بزن.</p>
-      <div id="statusPill" class="status-pill asleep">● خواب</div>
-      <div id="listenerPill" class="listener-pill off">شنود دائمی خاموش</div>
+    <nav class="main-nav" aria-label="بخش‌های برنامه">
+      <button class="nav-button active" type="button" data-view="homeView" aria-current="page"><span>⌂</span>خانه</button>
+      <button class="nav-button" type="button" data-view="chatView"><span>◉</span>گفتگو</button>
+      <button class="nav-button" type="button" data-view="memoryView"><span>▤</span>حافظه</button>
+      <button class="nav-button" type="button" data-view="settingsView"><span>⚙</span>تنظیمات</button>
+    </nav>
+
+    <section id="homeView" class="view active" aria-label="خانه">
+      <section class="hero">
+        <div class="orb"><span>AI</span></div>
+        <p class="eyebrow">وضعیت دستیار</p>
+        <h2 id="statusTitle">دستیار خواب است</h2>
+        <p id="statusText" class="muted">برای فعال‌سازی، فرمان را بگو یا دکمه بیدارباش را بزن.</p>
+        <div id="statusPill" class="status-pill asleep">● خواب</div>
+        <div id="listenerPill" class="listener-pill off">شنود دائمی خاموش</div>
+      </section>
+
+      <section class="actions">
+        <button id="listenerButton" class="action listener" type="button">
+          <span class="button-icon">◉</span>
+          <span><strong>فعال‌کردن شنود دائمی</strong><small>تشخیص آفلاین عبارت بیدارباش؛ با اعلان آشکار</small></span>
+        </button>
+        <button id="stopListenerButton" class="action stop" type="button" disabled>
+          <span class="button-icon">■</span>
+          <span><strong>توقف شنود</strong><small>میکروفون و سرویس پس‌زمینه متوقف می‌شوند</small></span>
+        </button>
+        <button id="voiceButton" class="action voice" type="button">
+          <span class="button-icon">🎙</span>
+          <span><strong>پرسش صوتی</strong><small>پس از بیدارکردن دستیار، سؤال خود را بگو</small></span>
+        </button>
+        <button id="wakeButton" class="action primary" type="button">
+          <span class="button-icon">◉</span>
+          <span><strong>صالح، بیدار شو</strong><small>فعال‌سازی پس از تأیید اثر انگشت</small></span>
+        </button>
+        <button id="sleepButton" class="action secondary" type="button" disabled>
+          <span class="button-icon">◌</span>
+          <span><strong>صالح، بخواب</strong><small>غیرفعال‌سازی پس از تأیید اثر انگشت</small></span>
+        </button>
+      </section>
+      <p class="home-hint">برای گفتگو، حافظه یا تنظیمات از نوار پایین استفاده کن.</p>
     </section>
 
-    <section class="actions">
-      <button id="listenerButton" class="action listener" type="button">
-        <span class="button-icon">◉</span>
-        <span><strong>فعال‌کردن شنود دائمی</strong><small>تشخیص آفلاین عبارت بیدارباش؛ با اعلان آشکار</small></span>
-      </button>
-      <button id="stopListenerButton" class="action stop" type="button" disabled>
-        <span class="button-icon">■</span>
-        <span><strong>توقف شنود</strong><small>میکروفون و سرویس پس‌زمینه متوقف می‌شوند</small></span>
-      </button>
-      <button id="voiceButton" class="action voice" type="button">
-        <span class="button-icon">🎙</span>
-        <span><strong>پرسش صوتی</strong><small>پس از بیدارکردن دستیار، سؤال خود را بگو</small></span>
-      </button>
-      <button id="wakeButton" class="action primary" type="button">
-        <span class="button-icon">◉</span>
-        <span><strong>صالح، بیدار شو</strong><small>فعال‌سازی پس از تأیید اثر انگشت</small></span>
-      </button>
-      <button id="sleepButton" class="action secondary" type="button" disabled>
-        <span class="button-icon">◌</span>
-        <span><strong>صالح، بخواب</strong><small>غیرفعال‌سازی پس از تأیید اثر انگشت</small></span>
-      </button>
+    <section id="chatView" class="view" aria-label="گفتگو با هوش مصنوعی">
+      <section class="chat-panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">مکالمه هوشمند</p><h2>با SALEH AI صحبت کن</h2></div>
+          <span id="chatConnection" class="connection-badge off">سرور تنظیم نشده</span>
+        </div>
+        <div id="chatMessages" class="chat-messages" aria-live="polite">
+          <div class="chat-empty">بعد از تأیید اثر انگشت، می‌توانی سؤال متنی یا صوتی بپرسی.</div>
+        </div>
+        <form id="chatForm" class="chat-form">
+          <textarea id="chatInput" rows="2" maxlength="3000" placeholder="پیامت را بنویس..." disabled></textarea>
+          <div class="chat-controls">
+            <button id="sendButton" class="send-button" type="submit" disabled>ارسال پیام</button>
+            <button id="stopSpeechButton" class="small-button" type="button">قطع صدا</button>
+          </div>
+        </form>
+        <p class="privacy-note">برای پاسخ‌گویی آنلاین، متن پیام‌ها و بخش کوتاهی از گفتگو به سرور و ارائه‌دهنده هوش مصنوعی ارسال می‌شود. اطلاعات حساس را وارد نکن. تاریخچه گفتگو در این نسخه موقت است.</p>
+      </section>
     </section>
 
-    <section class="chat-panel">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">مکالمه هوشمند</p>
-          <h2>با SALEH AI صحبت کن</h2>
-        </div>
-        <span id="chatConnection" class="connection-badge off">سرور تنظیم نشده</span>
-      </div>
-
-      <label class="field-label" for="serverUrl">نشانی سرور هوش مصنوعی</label>
-      <div class="server-row">
-        <input id="serverUrl" type="url" inputmode="url" placeholder="https://your-service.onrender.com" autocomplete="url">
-        <button id="saveServerButton" class="small-button" type="button">ذخیره</button>
-      </div>
-      <p class="field-help">این نشانی را پس از راه‌اندازی سرور وارد کن. فقط نشانی HTTPS معتبر پذیرفته می‌شود.</p>
-
-      <label class="field-label" for="pairingCode">کد اتصال خصوصی</label>
-      <div class="server-row">
-        <input id="pairingCode" type="password" maxlength="256" placeholder="کد اتصال را از مدیر سرور بگیر" autocomplete="off">
-        <button id="connectButton" class="small-button" type="button">اتصال امن</button>
-      </div>
-      <p class="field-help">برای جلوگیری از استفاده غیرمجاز، قبل از ارسال سؤال باید این برنامه با کد خصوصی سرور جفت شود.</p>
-
-      <div id="chatMessages" class="chat-messages" aria-live="polite">
-        <div class="chat-empty">بعد از تأیید اثر انگشت، می‌توانی سؤال متنی یا صوتی بپرسی.</div>
-      </div>
-
-      <form id="chatForm" class="chat-form">
-        <textarea id="chatInput" rows="2" maxlength="3000" placeholder="پیامت را بنویس..." disabled></textarea>
-        <div class="chat-controls">
-          <button id="sendButton" class="send-button" type="submit" disabled>ارسال پیام</button>
-          <button id="stopSpeechButton" class="small-button" type="button">قطع صدا</button>
-        </div>
-      </form>
-
-      <section class="memory-panel" aria-labelledby="memoryTitle">
+    <section id="memoryView" class="view" aria-label="حافظه">
+      <section class="memory-panel">
         <div class="section-heading"><div><p class="eyebrow">حافظه روی گوشی</p><h2 id="memoryTitle">حافظه هوشمند من</h2></div><span class="connection-badge on">محلی</span></div>
         <p class="field-help">فقط نکته‌هایی را ذخیره کن که خودت انتخاب می‌کنی. این اطلاعات در حافظه همین برنامه روی گوشی می‌مانند و هنگام گفتگو برای پاسخ بهتر به سرور فرستاده می‌شوند.</p>
         <label class="field-label" for="memoryInput">نکته‌ای برای یادآوری</label>
@@ -89,22 +86,55 @@
         <button id="saveMemoryButton" class="small-button memory-save" type="button">ذخیره در حافظه</button>
         <div id="memoryList" class="memory-list"><p class="chat-empty">هنوز نکته‌ای ذخیره نشده است.</p></div>
         <button id="clearMemoryButton" class="small-button memory-clear" type="button">پاک‌کردن همه حافظه</button>
-        <p class="privacy-note">اطلاعات حساس، رمزها، کلیدهای API، نشانی دقیق و اطلاعات دیگران را ذخیره نکن. پاک‌کردن داده‌های برنامه نیز ممکن است این حافظه را حذف کند.</p>
+        <p class="privacy-note">رمزها، کلیدهای API، نشانی دقیق و اطلاعات حساس دیگران را ذخیره نکن. پاک‌کردن داده‌های برنامه نیز ممکن است این حافظه را حذف کند.</p>
       </section>
+    </section>
 
-      <p class="privacy-note">برای پاسخ‌گویی آنلاین، متن پیام‌ها و بخش کوتاهی از گفتگو به سرور و ارائه‌دهنده هوش مصنوعی ارسال می‌شود. رمزها و اطلاعات خصوصی را وارد نکن. گفتگو در این نسخه روی سرور ذخیره نمی‌شود؛ تاریخچه موقت فقط تا بسته‌شدن برنامه در حافظه صفحه می‌ماند.</p>
+    <section id="settingsView" class="view" aria-label="تنظیمات و اتصال">
+      <section class="settings-panel">
+        <div class="section-heading"><div><p class="eyebrow">پیکربندی برنامه</p><h2>اتصال و تنظیمات</h2></div></div>
+        <label class="field-label" for="serverUrl">نشانی سرور هوش مصنوعی</label>
+        <div class="server-row">
+          <input id="serverUrl" type="url" inputmode="url" placeholder="https://your-service.onrender.com" autocomplete="url">
+          <button id="saveServerButton" class="small-button" type="button">ذخیره</button>
+        </div>
+        <p class="field-help">نشانی سرور را اینجا وارد کن. فقط نشانی HTTPS معتبر پذیرفته می‌شود.</p>
+        <label class="field-label" for="pairingCode">کد اتصال خصوصی</label>
+        <div class="server-row">
+          <input id="pairingCode" type="password" maxlength="256" placeholder="کد اتصال را از مدیر سرور بگیر" autocomplete="off">
+          <button id="connectButton" class="small-button" type="button">اتصال امن</button>
+        </div>
+        <p class="field-help">کد خصوصی فقط برای جفت‌سازی اولیه است؛ پس از اتصال موفق، توکن معتبر برنامه روی گوشی نگهداری می‌شود.</p>
+      </section>
+      <section class="notice">
+        <strong>حریم خصوصی میکروفون</strong>
+        <p>شنود دائمی فقط پس از لمس دکمه فعال‌سازی و اعطای مجوز اندروید شروع می‌شود. تشخیص عبارت‌ها با مدل فارسی روی گوشی انجام می‌شود. اعلان دائمی نشان می‌دهد که میکروفون فعال است و دکمه توقف همیشه در اعلان وجود دارد.</p>
+        <p>پس از خاموش و روشن‌شدن گوشی، برای شروع دوباره باید برنامه را باز و شنود را فعال کنی. توقف اجباری برنامه یا محدودیت باتری سازنده ممکن است شنود را قطع کند.</p>
+      </section>
+      <p class="settings-foot">SALEH AI · نسخه آزمایشی ۰.۴.۰</p>
     </section>
 
     <p id="message" class="message" role="status" aria-live="polite">آماده‌ام.</p>
-
-    <section class="notice">
-      <strong>حریم خصوصی میکروفون</strong>
-      <p>شنود دائمی فقط پس از لمس دکمه فعال‌سازی و اعطای مجوز اندروید شروع می‌شود. تشخیص عبارت‌ها با مدل فارسی روی گوشی انجام می‌شود. اعلان دائمی نشان می‌دهد که میکروفون فعال است و دکمه توقف همیشه در اعلان وجود دارد.</p>
-      <p>پس از خاموش و روشن‌شدن گوشی، برای شروع دوباره باید برنامه را باز و شنود را فعال کنی. توقف اجباری برنامه یا محدودیت باتری سازنده ممکن است شنود را قطع کند.</p>
-    </section>
-    <footer>ساخته‌شده برای صالح محمد رضایی · نسخه ۰.۴.۰ آزمایشی</footer>
   </main>
+
   <script src="memory.js"></script>
   <script src="script.js"></script>
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll(".nav-button"));
+      const views = Array.from(document.querySelectorAll(".view"));
+      function showView(id) {
+        views.forEach(view => view.classList.toggle("active", view.id === id));
+        buttons.forEach(button => {
+          const selected = button.dataset.view === id;
+          button.classList.toggle("active", selected);
+          if (selected) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        });
+      }
+      buttons.forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
+      showView("homeView");
+    })();
+  </script>
 </body>
 </html>
