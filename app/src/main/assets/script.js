@@ -387,7 +387,7 @@ const savedServer = normalizeServerUrl(localStorage.getItem("salehAiServerUrl") 
 if (savedServer) {
   apiBaseUrl = savedServer;
   serverUrlInput.value = savedServer;
-  setChatConnection(true, "نشانی ذخیره‌شده");
+  setChatConnection(Boolean(appToken), appToken ? "اتصال امن برقرار است" : "نیازمند اتصال امن");
 } else {
   setChatConnection(false, "سرور تنظیم نشده");
 }
